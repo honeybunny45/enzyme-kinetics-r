@@ -1,0 +1,8 @@
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.quarto/
+report_files/
+report_cache/
+.DS_Store

@@ -1,0 +1,143 @@
+SIMULATED DATA — Michaelis–Menten nonlinear least squares
+
+Dataset structure
+'data.frame':	42 obs. of  6 variables:
+ $ data_status               : chr  "SIMULATED DATA" "SIMULATED DATA" "SIMULATED DATA" "SIMULATED DATA" ...
+ $ substrate_mM              : num  0.1 0.1 0.1 0.25 0.25 0.25 0.5 0.5 0.5 1 ...
+ $ replicate                 : int  1 2 3 1 2 3 1 2 3 1 ...
+ $ expected_velocity_umol_min: num  3.85 3.85 3.85 9.09 9.09 ...
+ $ noise_umol_min            : num  2.742 -1.129 0.726 1.266 0.809 ...
+ $ velocity_umol_min         : num  6.59 2.72 4.57 10.36 9.9 ...
+
+Missing values by column
+               data_status               substrate_mM 
+                         0                          0 
+                 replicate expected_velocity_umol_min 
+                         0                          0 
+            noise_umol_min          velocity_umol_min 
+                         0                          0 
+
+Nonfinite velocities: 0 
+Duplicate concentration/replicate pairs: 0 
+Concentration and replicate design valid: TRUE 
+Negative velocities: 0 
+Signed velocities were retained as generated.
+
+Overall observed velocity (µmol/min)
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  2.717  31.672  51.812  52.292  81.285  92.720 
+Sample SD: 28.85587 
+
+Summary by concentration
+ substrate_mM n mean_velocity_umol_min sd_velocity_umol_min
+         0.10 3               4.625746            1.9362076
+         0.25 3               9.711580            0.7566849
+         0.50 3              18.956858            2.2063372
+         1.00 3              30.923963            2.3598953
+         1.50 3              36.299353            1.3735112
+         2.00 3              42.907939            3.3974554
+         2.50 3              49.048672            3.7719588
+         3.00 3              54.053087            2.9987433
+         5.00 3              67.471637            2.5912418
+         7.50 3              73.704626            2.2233004
+        10.00 3              81.463594            0.5815312
+        15.00 3              84.500299            2.2219663
+        20.00 3              86.189173            1.8447047
+        30.00 3              92.228402            0.5820436
+ mean_residual_umol_min
+              0.7196542
+              0.4943184
+              2.0989495
+              2.1328695
+             -1.3831643
+             -1.6557855
+             -0.9985266
+             -0.4664558
+              1.0876030
+             -0.7845377
+              2.1314158
+             -0.3484349
+             -1.7159079
+              1.0385605
+
+Observed-data starting estimates
+   vmax      km 
+92.2284  2.5000 
+
+Convergence
+$isConv
+[1] TRUE
+
+$finIter
+[1] 3
+
+$finTol
+[1] 2.621742e-06
+
+$stopCode
+[1] 0
+
+$stopMessage
+[1] "converged"
+
+
+Fitted model
+
+Formula: velocity_umol_min ~ michaelis_menten(substrate_mM, vmax, km)
+
+Parameters:
+     Estimate Std. Error t value Pr(>|t|)    
+vmax 98.55530    1.03148   95.55   <2e-16 ***
+km    2.42312    0.08564   28.29   <2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 2.358 on 40 degrees of freedom
+
+Number of iterations to convergence: 3 
+Achieved convergence tolerance: 2.622e-06
+
+
+Parameter estimates and 95% profile confidence intervals
+    data_status parameter     unit simulation_value  estimate ci_95_lower
+ SIMULATED DATA      Vmax µmol/min            100.0 98.555298   96.485910
+ SIMULATED DATA        Km       mM              2.5  2.423118    2.254213
+ ci_95_upper absolute_percent_error
+  100.677155               1.444702
+    2.603277               3.075295
+
+Residual summary (µmol/min)
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+-5.4322 -0.7105 -0.2749  0.1679  1.8013  4.3536 
+RMSE (µmol/min): 2.301041 
+Residual/fitted Pearson correlation: -0.1327604 
+Residual SD at the lower and upper seven concentrations (µmol/min): 2.550365 and 2.133816 
+Largest absolute concentration mean residual (signed): 2.13287 µmol/min at 1 mM
+
+Session information
+R version 4.6.1 (2026-06-24)
+Platform: aarch64-apple-darwin25.6.0
+Running under: macOS Tahoe 26.7.3
+
+Matrix products: default
+BLAS:   /opt/homebrew/Cellar/openblas/0.3.34/lib/libopenblasp-r0.3.34.dylib 
+LAPACK: /opt/homebrew/Cellar/r/4.6.1_2/lib/R/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: UTC
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] ggplot2_4.0.5
+
+loaded via a namespace (and not attached):
+ [1] RColorBrewer_1.1-3 R6_2.6.1           farver_2.1.2       gtable_0.3.6      
+ [5] glue_1.8.1         lifecycle_1.0.5    cli_3.6.6          S7_1.0.1          
+ [9] scales_1.4.0       grid_4.6.1         svglite_2.3.0      vctrs_0.7.4       
+[13] textshaping_1.1.0  withr_3.0.3        systemfonts_1.3.6  compiler_4.6.1    
+[17] rlang_1.3.0       

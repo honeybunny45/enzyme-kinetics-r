@@ -1,0 +1,102 @@
+---
+title: "Enzyme Kinetics Modeling and Analysis Using R"
+subtitle: "A Michaelis–Menten Approach with Simulated Data"
+lang: en
+format:
+  html:
+    embed-resources: true
+    toc: false
+    html-math-method: mathml
+    include-in-header:
+      text: |
+        <style>
+          h1.title { text-wrap: balance; }
+          @media (max-width: 575px) {
+            .table { table-layout: fixed; font-size: .82rem; }
+            .table th, .table td { padding: .25rem; overflow-wrap: anywhere; }
+          }
+        </style>
+    grid:
+      body-width: 760px
+  typst:
+    papersize: a4
+    fontsize: 10.5pt
+    margin:
+      x: 23mm
+      y: 17mm
+engine: knitr
+execute:
+  echo: false
+  cache: false
+---
+
+```{r}
+#| include: false
+source("analysis.R", local = TRUE)
+number <- function(value, digits = 2) {
+  formatC(value, format = "f", digits = digits)
+}
+interval_text <- function(lower, upper) {
+  interval <- rep("Unavailable", length(lower))
+  available <- is.finite(lower) & is.finite(upper)
+  interval[available] <- paste(number(lower[available]), number(upper[available]), sep = "–")
+  interval
+}
+```
+
+## Research question
+
+How does substrate concentration affect initial reaction velocity, and how accurately does nonlinear fitting recover the kinetic parameters used to generate simulated observations?
+
+## Background
+
+In the Michaelis–Menten model, substrate binds enzyme to form an enzyme–substrate complex that can release product. At low substrate concentration, adding substrate increases complex formation and raises the initial rate. At high concentration, most active sites are engaged, and the initial rate approaches a plateau. The model describes this relationship as $v = V_{\max} S / (K_m + S)$. $V_{\max}$ is the limiting initial rate for the enzyme amount used. $K_m$ is the substrate concentration at which the model gives half that rate ([Johnson & Goody, 2011](https://doi.org/10.1021/bi201284u)).
+
+## Methods
+
+We generated `r observation_count` fully synthetic velocities at `r substrate_count` substrate concentrations from `r substrate_range[1]` to `r substrate_range[2]` mM, with `r replicates_per_level` independent draws per level. We set $V_{\max}$ to `r true_vmax` µmol/min and $K_m$ to `r true_km` mM and used `set.seed(42)`. Independent normal noise with mean zero and SD `r noise_sd` µmol/min was added to the theoretical velocities. The script checked missing and nonfinite values, the concentration design, and negative velocities. It retains any negative draws as generated.
+
+We fitted unweighted nonlinear least squares with R’s `nls()`, using each individual observation. The largest observed concentration mean gave the initial $V_{\max}$ guess. The concentration with mean velocity nearest half that guess gave the initial $K_m$ guess. We assessed parameter recovery using 95% profile confidence intervals and absolute percentage errors. Residual summaries and in-sample RMSE describe fit error ([R Core Team](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/confint.html)).
+
+## Results
+
+The simulated velocities ranged from `r number(velocity_summary["Min."])` to `r number(velocity_summary["Max."])` µmol/min (mean `r number(velocity_mean)`, SD `r number(velocity_sd)`). The checks found `r missing_count` missing values, `r nonfinite_count` nonfinite velocities, and `r negative_count` negative velocities. All `r observation_count` observations were fitted. Starting values were `r number(start_vmax)` µmol/min and `r number(start_km)` mM. The fit `r if (converged) "converged" else "did not converge"`, with an in-sample RMSE of `r number(rmse)` µmol/min.
+
+```{r}
+#| results: asis
+knitr::kable(
+  data.frame(
+    Parameter = paste0(parameter_estimates$parameter, " (", parameter_estimates$unit, ")"),
+    Input = number(parameter_estimates$simulation_value),
+    Estimate = number(parameter_estimates$estimate),
+    `95% profile CI` = interval_text(parameter_estimates$ci_95_lower,
+                                      parameter_estimates$ci_95_upper),
+    `Absolute error (%)` = number(parameter_estimates$absolute_percent_error),
+    check.names = FALSE
+  ),
+  format = "pipe",
+  align = c("l", "r", "r", "c", "r")
+)
+```
+
+![Fitted Michaelis–Menten curve and individual simulated velocities. The guides mark fitted $V_{\max}$ and $K_m$. The diamond marks $(K_m, V_{\max}/2)$ on the fitted curve.](figures/michaelis_menten.png){#fig-kinetics width=100% fig-alt="Simulated initial velocities rise quickly at low substrate concentrations and approach the fitted rate plateau. Dashed and dotted guides mark Vmax and Km. A diamond marks half the fitted plateau at Km."}
+
+## Interpretation
+
+The fitted curve rises steeply at low substrate concentration and flattens at high concentration. In this simulation, the fitted $V_{\max}$ differed from its input by `r number(parameter_estimates$absolute_percent_error[1])`%, and fitted $K_m$ differed by `r number(parameter_estimates$absolute_percent_error[2])`%. In this run, `r interval_coverage_count` of the `r interval_available_count` available profile intervals included their corresponding simulation inputs. The half-maximum marker is at `r number(estimated_km)` mM and `r number(half_velocity)` µmol/min.
+
+Residuals averaged `r number(residual_mean)` µmol/min, with a Pearson correlation of `r number(residual_fitted_correlation)` against fitted velocities. Residual SD was `r number(lower_residual_sd)` µmol/min at the lower seven concentrations and `r number(upper_residual_sd)` µmol/min at the upper seven. The largest absolute mean residual at a single level was `r number(largest_absolute_mean_residual)` µmol/min at `r number(largest_mean_residual_substrate)` mM. The correlation describes linear association only, and the two SDs describe how much the errors varied across the sampled ranges.
+
+## Analytical limitations
+
+1. **Assumed model and noise.** The generating equation and constant-variance noise favor this fit by design. With fully synthetic observations, the analysis cannot validate the equation or its parameters for a real enzyme.
+2. **One simulation run.** A single seed and concentration grid cannot establish how often the fit recovers the inputs or how often the confidence intervals cover them across repeated datasets.
+
+## Conclusion
+
+The fitted model reproduced the expected saturating increase in initial velocity and recovered both simulation inputs with the errors shown above for this dataset.
+
+## References
+
+- Johnson, K. A., & Goody, R. S. (2011). The original Michaelis constant: Translation of the 1913 Michaelis–Menten paper. *Biochemistry, 50*(39), 8264–8269. [doi:10.1021/bi201284u](https://doi.org/10.1021/bi201284u)
+- R Core Team. *Confidence intervals for model parameters*. R stats documentation. [`confint`](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/confint.html)
